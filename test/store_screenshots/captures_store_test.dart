@@ -1,13 +1,16 @@
-// Captures App Store iPhone 6,9 pouces (1320×2868), rendues à partir du
-// vrai code de l'app avec des données de démonstration.
+// Visuels des stores, rendus à partir du vrai code de l'app avec des
+// données de démonstration :
+// - iOS : captures iPhone 6,9 pouces (1320×2868), test/store_screenshots/generer.sh
+// - Android : captures 1080×1920, feature graphic 1024×500 et icône
+//   512×512 pour Google Play, test/store_screenshots/generer_android.sh
 //
 // Ce n'est pas un test de non-régression : il ne tourne que sur demande.
-//   test/store_screenshots/generer.sh
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -40,18 +43,85 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 /// `fr` (FCFA, Niamey) ou `en` (USD), choisi par generer.sh.
 const langue = String.fromEnvironment('LANGUE_CAPTURES', defaultValue: 'fr');
 const sortie = String.fromEnvironment('SORTIE_CAPTURES', defaultValue: 'build/captures_store');
+/// `ios` ou `android`.
+const plateforme = String.fromEnvironment('PLATEFORME_CAPTURES', defaultValue: 'ios');
 final fr = langue == 'fr';
+final android = plateforme == 'android';
 
 const fond = Color(0xFFF5F5F2);
 const encre = Color(0xFF111113);
 const accent = Color(0xFF0E7A4F);
 
-// Toile finale : 440×956 points × 3 = 1320×2868 pixels.
-const toile = Size(440, 956);
-const ecran = Size(390, 844);
-const bord = 9.0;
-const largeurTelephone = 340.0;
-const echelle = (largeurTelephone - 2 * bord) / 390;
+/// Mise en page d'une capture : toile, téléphone et titre.
+class Gabarit {
+  const Gabarit({
+    required this.toile,
+    required this.ratio,
+    required this.ecran,
+    required this.encarts,
+    required this.bord,
+    required this.largeurTelephone,
+    required this.rayonEcran,
+    required this.basTelephone,
+    required this.hautTitre,
+    required this.tailleTitre,
+    required this.tailleSousTitre,
+    required this.espaceSousTitre,
+  });
+
+  /// Taille logique de l'image ; × [ratio] = pixels.
+  final Size toile;
+  final double ratio;
+
+  /// Écran du téléphone simulé, en points, et ses encarts système.
+  final Size ecran;
+  final EdgeInsets encarts;
+  final double bord;
+  final double largeurTelephone;
+  final double rayonEcran;
+  final double basTelephone;
+  final double hautTitre;
+  final double tailleTitre;
+  final double tailleSousTitre;
+  final double espaceSousTitre;
+
+  double get echelle => (largeurTelephone - 2 * bord) / ecran.width;
+}
+
+// iPhone 6,9" : 440×956 points × 3 = 1320×2868 pixels.
+const gabaritIos = Gabarit(
+  toile: Size(440, 956),
+  ratio: 3,
+  ecran: Size(390, 844),
+  encarts: EdgeInsets.only(top: 47, bottom: 34),
+  bord: 9,
+  largeurTelephone: 340,
+  rayonEcran: 47,
+  basTelephone: 26,
+  hautTitre: 58,
+  tailleTitre: 33,
+  tailleSousTitre: 16,
+  espaceSousTitre: 12,
+);
+
+// Google Play : 450×800 points × 2,4 = 1080×1920 pixels (9:16), téléphone
+// Android générique 412×892 dp (barre d'état 36, barre gestuelle 24).
+const gabaritAndroid = Gabarit(
+  toile: Size(450, 800),
+  ratio: 2.4,
+  ecran: Size(412, 892),
+  encarts: EdgeInsets.only(top: 36, bottom: 24),
+  bord: 7,
+  largeurTelephone: 304,
+  rayonEcran: 28,
+  basTelephone: 18,
+  hautTitre: 30,
+  tailleTitre: 26,
+  tailleSousTitre: 14,
+  espaceSousTitre: 8,
+);
+
+final gabarit = android ? gabaritAndroid : gabaritIos;
 
 class _FauxChemins extends PathProviderPlatform with MockPlatformInterfaceMixin {
   @override
@@ -136,20 +206,61 @@ Future<void> main() async {
     Capture('06_streak', 'Keep your streak,\nearn medals', '100% offline · no sign-up · no ads', () => const BadgesScreen()),
   ];
 
-  for (final c in fr ? capturesFr : capturesEn) {
+  final captures = fr ? capturesFr : capturesEn;
+  for (final (i, c) in captures.indexed) {
     testWidgets(c.nom, (tester) async {
-      tester.view.physicalSize = toile * 3;
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      final cle = GlobalKey();
+      final cle = await _preparerVue(tester, gabarit.toile, gabarit.ratio);
       await tester.pumpWidget(RepaintBoundary(key: cle, child: _Composition(capture: c)));
       await _stabiliser(tester);
       await c.preparer?.call(tester);
       await _stabiliser(tester);
       expect(tester.takeException(), isNull);
-      await _enregistrer(tester, cle, '$sortie/$langue/${c.nom}.rgba');
+      // Android (fastlane supply) : 1_accueil.png… dans phoneScreenshots/.
+      final chemin = android
+          ? '$sortie/android/$langue/phoneScreenshots/${i + 1}_${c.nom.substring(3)}.rgba'
+          : '$sortie/$langue/${c.nom}.rgba';
+      await _enregistrer(tester, cle, chemin, gabarit.ratio);
     });
   }
+
+  if (!android) return;
+
+  testWidgets('featureGraphic', (tester) async {
+    const taille = Size(512, 250);
+    final cle = await _preparerVue(tester, taille, 2);
+    final icone = File(_cheminIcone).readAsBytesSync();
+    await tester.pumpWidget(RepaintBoundary(key: cle, child: _FeatureGraphic(icone: icone)));
+    await _stabiliser(tester);
+    expect(tester.takeException(), isNull);
+    await _enregistrer(tester, cle, '$sortie/android/$langue/featureGraphic.rgba', 2);
+  });
+
+  testWidgets('icon', (tester) async {
+    // Icône 1024 réduite à 512 (filtrage haute qualité), sans coins
+    // arrondis : Google Play applique son propre masque. Alpha conservé.
+    await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(File(_cheminIcone).readAsBytesSync());
+      final source = (await codec.getNextFrame()).image;
+      final enregistreur = ui.PictureRecorder();
+      Canvas(enregistreur).drawImageRect(
+        source,
+        Rect.fromLTWH(0, 0, source.width.toDouble(), source.height.toDouble()),
+        const Rect.fromLTWH(0, 0, 512, 512),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      final image = await enregistreur.endRecording().toImage(512, 512);
+      await _ecrireRgba(image, '$sortie/android/$langue/icon.rgba', alpha: true);
+    });
+  });
+}
+
+const _cheminIcone = 'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png';
+
+Future<GlobalKey> _preparerVue(WidgetTester tester, Size taille, double ratio) async {
+  tester.view.physicalSize = taille * ratio;
+  tester.view.devicePixelRatio = ratio;
+  addTearDown(tester.view.reset);
+  return GlobalKey();
 }
 
 Future<void> _stabiliser(WidgetTester tester) async {
@@ -195,16 +306,22 @@ class _AvecSelecteurDeviseState extends State<_AvecSelecteurDevise> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Pixels bruts RGBA : generer.sh les écrit en PNG RGB (sans alpha).
-Future<void> _enregistrer(WidgetTester tester, GlobalKey cle, String chemin) async {
+/// Pixels bruts RGBA : rgba_vers_png.py les écrit en PNG RGB (sans
+/// alpha), ou RGBA si un fichier `.alpha` les accompagne.
+Future<void> _enregistrer(WidgetTester tester, GlobalKey cle, String chemin, double ratio) async {
   final boundary = cle.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3);
-    final octets = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final fichier = File(chemin)..createSync(recursive: true);
-    fichier.writeAsBytesSync(octets!.buffer.asUint8List());
-    File('$chemin.taille').writeAsStringSync('${image.width}x${image.height}');
+    await _ecrireRgba(await boundary.toImage(pixelRatio: ratio), chemin);
   });
+}
+
+Future<void> _ecrireRgba(ui.Image image, String chemin, {bool alpha = false}) async {
+  final octets = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  File(chemin)
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(octets!.buffer.asUint8List());
+  File('$chemin.taille').writeAsStringSync('${image.width}x${image.height}');
+  if (alpha) File('$chemin.alpha').writeAsStringSync('');
 }
 
 class _Composition extends StatelessWidget {
@@ -213,9 +330,8 @@ class _Composition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rayonEcran = 47.0;
-    final hauteurEcran = ecran.height * echelle;
-    final largeurEcran = ecran.width * echelle;
+    final g = gabarit;
+    final toile = g.toile;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
@@ -227,7 +343,7 @@ class _Composition extends StatelessWidget {
               Positioned(
                 left: 24,
                 right: 24,
-                top: 58,
+                top: g.hautTitre,
                 child: Column(
                   children: [
                     Text(
@@ -235,20 +351,20 @@ class _Composition extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       style: GoogleFonts.geist(
-                        fontSize: 33,
+                        fontSize: g.tailleTitre,
                         height: 1.12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.9,
                         color: encre,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: g.espaceSousTitre),
                     Text(
                       capture.sousTitre,
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       style: GoogleFonts.geist(
-                        fontSize: 16,
+                        fontSize: g.tailleSousTitre,
                         height: 1.3,
                         fontWeight: FontWeight.w500,
                         color: accent,
@@ -258,30 +374,9 @@ class _Composition extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: (toile.width - largeurTelephone) / 2,
-                bottom: 26,
-                child: Container(
-                  padding: const EdgeInsets.all(bord),
-                  decoration: BoxDecoration(
-                    color: encre,
-                    borderRadius: BorderRadius.circular(rayonEcran + bord),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x1F111113), blurRadius: 40, offset: Offset(0, 18)),
-                      BoxShadow(color: Color(0x0F111113), blurRadius: 8, offset: Offset(0, 2)),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(rayonEcran),
-                    child: SizedBox(
-                      width: largeurEcran,
-                      height: hauteurEcran,
-                      child: FittedBox(
-                        fit: BoxFit.fill,
-                        child: SizedBox.fromSize(size: ecran, child: _Telephone(capture: capture)),
-                      ),
-                    ),
-                  ),
-                ),
+                left: (toile.width - g.largeurTelephone) / 2,
+                bottom: g.basTelephone,
+                child: _Cadre(g: g, capture: capture),
               ),
             ],
           ),
@@ -291,20 +386,57 @@ class _Composition extends StatelessWidget {
   }
 }
 
-/// L'app elle-même, dans un MediaQuery d'iPhone (390×844, encoche),
-/// avec sa propre MaterialApp : les routes poussées sur le navigateur
-/// racine (sheet du +) restent dans l'écran du téléphone.
+/// Le téléphone : bord encre, écran arrondi, app mise à l'échelle.
+class _Cadre extends StatelessWidget {
+  const _Cadre({required this.g, required this.capture, this.ombre = true});
+  final Gabarit g;
+  final Capture capture;
+  final bool ombre;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(g.bord),
+      decoration: BoxDecoration(
+        color: encre,
+        borderRadius: BorderRadius.circular(g.rayonEcran + g.bord),
+        boxShadow: ombre
+            ? const [
+                BoxShadow(color: Color(0x1F111113), blurRadius: 40, offset: Offset(0, 18)),
+                BoxShadow(color: Color(0x0F111113), blurRadius: 8, offset: Offset(0, 2)),
+              ]
+            : null,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(g.rayonEcran),
+        child: SizedBox(
+          width: g.ecran.width * g.echelle,
+          height: g.ecran.height * g.echelle,
+          child: FittedBox(
+            fit: BoxFit.fill,
+            child: SizedBox.fromSize(size: g.ecran, child: _Telephone(g: g, capture: capture)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// L'app elle-même, dans le MediaQuery du téléphone simulé (taille,
+/// encarts système), avec sa propre MaterialApp : les routes poussées sur
+/// le navigateur racine (sheet du +) restent dans l'écran du téléphone.
 class _Telephone extends StatelessWidget {
-  const _Telephone({required this.capture});
+  const _Telephone({required this.g, required this.capture});
+  final Gabarit g;
   final Capture capture;
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context).copyWith(
-      size: ecran,
+      size: g.ecran,
       devicePixelRatio: 3,
-      padding: const EdgeInsets.only(top: 47, bottom: 34),
-      viewPadding: const EdgeInsets.only(top: 47, bottom: 34),
+      padding: g.encarts,
+      viewPadding: g.encarts,
       textScaler: TextScaler.noScaling,
     );
     return MediaQuery(
@@ -322,7 +454,11 @@ class _Telephone extends StatelessWidget {
               home: capture.ecran(),
             ),
           ),
-          const Positioned(left: 0, right: 0, top: 0, height: 47, child: IgnorePointer(child: _BarreEtat())),
+          if (android) ...[
+            Positioned(left: 0, right: 0, top: 0, height: g.encarts.top, child: const IgnorePointer(child: _BarreEtatAndroid())),
+            Positioned(left: 0, right: 0, bottom: 0, height: g.encarts.bottom, child: const IgnorePointer(child: _BarreGestes())),
+          ] else
+            Positioned(left: 0, right: 0, top: 0, height: g.encarts.top, child: const IgnorePointer(child: _BarreEtat())),
         ],
       ),
     );
@@ -372,6 +508,164 @@ class _BarreEtat extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Barre d'état Android générique : heure à gauche, caméra perforée au
+/// centre, réseau, Wi-Fi et batterie à droite.
+class _BarreEtatAndroid extends StatelessWidget {
+  const _BarreEtatAndroid();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned(
+          left: 22,
+          top: 10,
+          child: Text(
+            '9:41',
+            style: GoogleFonts.geist(fontSize: 14, fontWeight: FontWeight.w500, color: encre),
+          ),
+        ),
+        Positioned(
+          top: 9,
+          left: (412 - 18) / 2,
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
+          ),
+        ),
+        Positioned(
+          right: 20,
+          top: 12,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const _Wifi(),
+              const SizedBox(width: 5),
+              CustomPaint(size: const Size(13, 13), painter: _ReseauAndroidPeintre()),
+              const SizedBox(width: 5),
+              Container(
+                width: 8,
+                height: 14,
+                decoration: BoxDecoration(color: encre, borderRadius: BorderRadius.circular(2)),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReseauAndroidPeintre extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width, 0)
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close(),
+      Paint()..color = encre,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Barre de navigation gestuelle Android : un petit trait centré.
+class _BarreGestes extends StatelessWidget {
+  const _BarreGestes();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: const Alignment(0, 0.2),
+      child: Container(
+        width: 108,
+        height: 4,
+        decoration: BoxDecoration(color: encre.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(2)),
+      ),
+    );
+  }
+}
+
+/// Feature graphic Google Play (512×250 points × 2 = 1024×500) : icône,
+/// nom, accroche à gauche ; téléphone Android avec l'Accueil à droite.
+class _FeatureGraphic extends StatelessWidget {
+  const _FeatureGraphic({required this.icone});
+  final List<int> icone;
+
+  @override
+  Widget build(BuildContext context) {
+    const g = Gabarit(
+      toile: Size(512, 250),
+      ratio: 2,
+      ecran: Size(412, 892),
+      encarts: EdgeInsets.only(top: 36, bottom: 24),
+      bord: 5,
+      largeurTelephone: 168,
+      rayonEcran: 16,
+      basTelephone: 0,
+      hautTitre: 0,
+      tailleTitre: 0,
+      tailleSousTitre: 0,
+      espaceSousTitre: 0,
+    );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: fond,
+        child: SizedBox(
+          width: 512,
+          height: 250,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                left: 44,
+                top: 0,
+                bottom: 0,
+                width: 250,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: Image.memory(Uint8List.fromList(icone), width: 56, height: 56, filterQuality: FilterQuality.high),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Koudi Na',
+                      style: GoogleFonts.geist(fontSize: 38, height: 1.05, fontWeight: FontWeight.w700, letterSpacing: -1.2, color: encre),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      fr ? 'Ton argent, en clair' : 'Your money, made clear',
+                      style: GoogleFonts.geist(fontSize: 19, height: 1.2, fontWeight: FontWeight.w500, color: accent, letterSpacing: -0.2),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 44,
+                top: 30,
+                child: _Cadre(
+                  g: g,
+                  ombre: false,
+                  capture: Capture('feature', '', '', () => const AppShell(), onglet: 0),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

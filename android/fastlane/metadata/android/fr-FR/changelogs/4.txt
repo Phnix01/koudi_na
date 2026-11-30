@@ -1,0 +1,1 @@
+Première version de test de Koudi Na sur Android. Merci de noter quelques dépenses et entrées, de tester l'export et l'import CSV, puis de nous écrire à contact@xnovasystems.com si quelque chose cloche.

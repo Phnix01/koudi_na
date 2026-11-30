@@ -1,0 +1,1 @@
+First Android test build of Koudi Na. Please log a few expenses and incomes, try CSV export and import, and tell us at contact@xnovasystems.com if anything looks wrong.
