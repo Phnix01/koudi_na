@@ -144,28 +144,18 @@ class _ReglagesScreenState extends ConsumerState<ReglagesScreen> {
 
   Future<void> _importer() async {
     final l10n = context.l10n;
-    final resultat = await FilePicker.pickFiles(
+    final fichier = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['csv'],
     );
-    if (resultat == null || resultat.files.isEmpty) return;
+    if (fichier == null) return;
 
     setState(() => _importEnCours = true);
     try {
-      final fichier = resultat.files.first;
-      // Sur le web, le contenu arrive déjà en mémoire (`bytes`) ; sur
-      // mobile/desktop, seul un chemin de fichier est fourni, à lire
-      // via dart:io — les deux cas doivent être gérés.
-      final contenu = fichier.bytes != null
-          ? utf8.decode(fichier.bytes!, allowMalformed: true)
-          : (fichier.path != null
-                ? await File(fichier.path!).readAsString()
-                : null);
-
-      if (contenu == null) {
-        _afficherMessage(l10n.fichierIllisible);
-        return;
-      }
+      final contenu = utf8.decode(
+        await fichier.readAsBytes(),
+        allowMalformed: true,
+      );
 
       final categories = ref.read(categorieRepositoryProvider).tous();
       final comptes = ref.read(compteRepositoryProvider).tous();

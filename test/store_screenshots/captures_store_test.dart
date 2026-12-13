@@ -165,6 +165,12 @@ Future<void> main() async {
     GoogleFonts.geist(fontWeight: graisse);
   }
   await GoogleFonts.pendingFonts();
+  // Police de secours (« Geist », déclarée par google_fonts) pour les
+  // symboles absents de Geist, comme ₦ : un vrai téléphone prend la sienne.
+  final secours = File('/System/Library/Fonts/Supplemental/Arial Unicode.ttf');
+  if (secours.existsSync()) {
+    await (FontLoader('Geist')..addFont(secours.readAsBytes().then(ByteData.sublistView))).load();
+  }
 
   await initialiserHive();
   final reglages = ReglagesRepository();
@@ -785,22 +791,34 @@ Future<void> _donneesDemo() async {
     await t(j(24, m), (20000 * dep).round(), (160 * dep).round(), 'cat-divers', 'compte-especes', 'Divers', 'Misc');
   }
 
-  // Mois courant : enveloppes sous l'objectif, comptes variés.
+  // Mois courant : les jours sont répartis entre le 1er et avant-hier, et
+  // les grosses dépenses dosées pour rester un peu sous le rythme du mois.
+  // Le rendu reste donc crédible quel que soit le jour où on le lance.
+  final joursDuMois = DateTime(now.year, now.month + 1, 0).day;
+  int jour(int surTrente) => (surTrente * (now.day - 2) / 30).round().clamp(1, now.day);
+  final (entrees, petites, grosses) = fr ? (445000, 52000, 255000) : (5000, 424, 3090);
+  final dose = ((now.day / joursDuMois * 0.96 * entrees - petites) / grosses).clamp(0.2, 1.0);
+  int fcfa(int montant) => (montant * dose / 1000).round() * 1000;
+  int usd(int montant) => (montant * dose / 5).round() * 5;
+  final vendredi = now.subtract(Duration(days: (now.weekday - DateTime.friday) % 7));
+  final vendredis = [vendredi, vendredi.subtract(const Duration(days: 7))];
+
   await t(j(1), 350000, 4200, 'cat-salaire', 'compte-banque', 'Salaire', 'Salary', entree: true);
-  await t(j(1), 115000, 1400, 'cat-epargne', 'compte-epargne', 'Virement au coffre', 'Transfer to vault');
-  await t(j(2), 50000, 750, 'cat-loyer-charges', 'compte-banque', 'Loyer de novembre', 'Rent');
-  await t(j(4), 9500, 95, 'cat-loyer-charges', 'compte-mobile-money', 'Facture NIGELEC', 'Electricity bill');
-  await t(j(5), 25000, 200, 'cat-epargne', 'compte-mobile-money', 'Cotisation tontine', 'Savings club');
-  await t(j(8), 25000, 240, 'cat-nourriture', 'compte-especes', 'Courses au marché', 'Groceries');
-  await t(j(12), 75000, 650, 'cat-freelance', 'compte-mobile-money', 'Site web client', 'Website project', entree: true);
-  await t(j(14), 2000, 20, 'cat-sadaqa-deen', 'compte-especes', 'Sadaqa du vendredi', 'Charity');
-  await t(j(15), 20000, 150, 'cat-don-recu', 'compte-especes', 'Cadeau de tonton', 'Birthday gift', entree: true);
-  await t(j(16), 7500, 45, 'cat-transport', 'compte-especes', 'Carburant moto', 'Fuel');
-  await t(j(18), 3500, 25, 'cat-sante', 'compte-especes', 'Pharmacie', 'Pharmacy');
-  await t(j(21), 2000, 20, 'cat-sadaqa-deen', 'compte-especes', 'Sadaqa du vendredi', 'Charity');
-  await t(j(23), 5000, 18, 'cat-formation-livres', 'compte-banque', 'Livre', 'Book');
-  await t(j(25), 1500, 6, 'cat-transport', 'compte-especes', 'Taxi', 'Bus fare');
-  await t(j(26), 40000, 500, 'cat-soutien-familial', 'compte-mobile-money', 'Envoi à maman', 'Sent to mom');
+  await t(j(1), fcfa(115000), usd(1400), 'cat-epargne', 'compte-epargne', 'Virement au coffre', 'Transfer to vault');
+  await t(j(jour(3)), fcfa(50000), usd(750), 'cat-loyer-charges', 'compte-banque', 'Loyer', 'Rent');
+  await t(j(jour(5)), 9500, 95, 'cat-loyer-charges', 'compte-mobile-money', 'Facture NIGELEC', 'Electricity bill');
+  await t(j(jour(7)), fcfa(25000), usd(200), 'cat-epargne', 'compte-mobile-money', 'Cotisation tontine', 'Savings club');
+  await t(j(jour(9)), fcfa(25000), usd(240), 'cat-nourriture', 'compte-especes', 'Courses au marché', 'Groceries');
+  await t(j(jour(13)), 75000, 650, 'cat-freelance', 'compte-mobile-money', 'Site web client', 'Website project', entree: true);
+  await t(j(jour(16)), 7500, 45, 'cat-transport', 'compte-especes', 'Carburant moto', 'Fuel');
+  await t(j(jour(18)), 3500, 25, 'cat-sante', 'compte-especes', 'Pharmacie', 'Pharmacy');
+  await t(j(jour(21)), 5000, 18, 'cat-formation-livres', 'compte-banque', 'Livre', 'Book');
+  await t(j(jour(24)), 1500, 6, 'cat-transport', 'compte-especes', 'Taxi', 'Bus fare');
+  await t(j(jour(27)), fcfa(40000), usd(500), 'cat-soutien-familial', 'compte-mobile-money', 'Envoi à maman', 'Sent to mom');
+  await t(j(jour(30)), 20000, 150, 'cat-don-recu', 'compte-especes', 'Cadeau de tonton', 'Birthday gift', entree: true);
+  for (final d in vendredis.where((d) => d.month == now.month)) {
+    await t(DateTime(d.year, d.month, d.day, 14), 2000, 20, 'cat-sadaqa-deen', 'compte-especes', 'Sadaqa du vendredi', 'Charity');
+  }
   final hier = now.subtract(const Duration(days: 1));
   await t(DateTime(hier.year, hier.month, hier.day, 19), 12000, 135, 'cat-nourriture', 'compte-banque', 'Supermarché', 'Supermarket');
   await t(DateTime(hier.year, hier.month, hier.day, 8), 1000, 12, 'cat-transport', 'compte-especes', 'Taxi', 'Taxi');

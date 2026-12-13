@@ -72,7 +72,7 @@ dependencies:
 
   # Ouvre la feuille de partage native (WhatsApp, mail, Drive...) pour
   # le fichier CSV généré.
-  share_plus: ^12.0.2
+  share_plus: ^13.3.1
 
   # Bibliothèque de graphiques pour l'écran Analyse (section 5.1) : les
   # sept visualisations (LineChart, PieChart, BarChart...) en dépendent.
@@ -84,9 +84,9 @@ dependencies:
 
   # Ouvre le sélecteur de fichiers natif pour choisir le CSV à importer
   # (section 4, écran D, Phase 4).
-  file_picker: ^11.0.3
+  file_picker: ^13.6.3
   url_launcher: ^6.3.3
-  package_info_plus: ^9.0.1
+  package_info_plus: ^10.2.2
 
   # Génère le rapport PDF brandé de l'écran Export (Réglages).
   pdf: ^3.12.0
