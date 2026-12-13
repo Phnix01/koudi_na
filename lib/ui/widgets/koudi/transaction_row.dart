@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/icons/phosphor.dart';
 import '../../../core/theme/koudi_tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/visuels.dart';

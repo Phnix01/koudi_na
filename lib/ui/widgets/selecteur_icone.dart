@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/constants/icones.dart';
+import '../../core/icons/phosphor.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Grille de sélection d'icône, pour l'édition d'une catégorie ou d'un

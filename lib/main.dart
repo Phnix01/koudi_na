@@ -27,6 +27,10 @@ Future<void> main() async {
       'assets/google_fonts/OFL-Geist.txt',
     );
     yield LicenseEntryWithLineBreaks(['google_fonts'], licence);
+    final phosphor = await rootBundle.loadString(
+      'assets/fonts/phosphor/LICENSE-Phosphor.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Phosphor Icons'], phosphor);
   });
 
   await initialiserHive();

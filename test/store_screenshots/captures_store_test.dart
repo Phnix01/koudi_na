@@ -155,9 +155,9 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   PackageInfo.setMockInitialValues(appName: 'Koudi Na', packageName: 'k', version: '1.2.0', buildNumber: '3', buildSignature: '');
   await initializeDateFormatting(langue);
-  await _police('packages/phosphor_flutter/PhosphorRegular', 'packages/phosphor_flutter/lib/fonts/Phosphor.ttf');
-  await _police('packages/phosphor_flutter/PhosphorBold', 'packages/phosphor_flutter/lib/fonts/Phosphor-Bold.ttf');
-  await _police('packages/phosphor_flutter/PhosphorFill', 'packages/phosphor_flutter/lib/fonts/Phosphor-Fill.ttf');
+  await _police('PhosphorRegular', 'assets/fonts/phosphor/Phosphor-Regular.ttf');
+  await _police('PhosphorBold', 'assets/fonts/phosphor/Phosphor-Bold.ttf');
+  await _police('PhosphorFill', 'assets/fonts/phosphor/Phosphor-Fill.ttf');
 
   // Geist chargée avant le premier rendu : sinon la première image est
   // dessinée avec la police de test, plus large, et déborde.

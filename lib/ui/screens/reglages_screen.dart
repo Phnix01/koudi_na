@@ -5,10 +5,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/devises.dart';
+import '../../core/icons/phosphor.dart';
 import '../../l10n/l10n.dart';
 import '../../logic/providers/devise_provider.dart';
 import '../../logic/providers/didacticiel_provider.dart';

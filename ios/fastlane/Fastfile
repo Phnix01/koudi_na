@@ -7,7 +7,7 @@ default_platform(:ios)
 OPTIONS_FICHE = {
   skip_screenshots: true,
   submit_for_review: false,
-  automatic_release: false,
+  automatic_release: true,
   run_precheck_before_submit: false,
   # Aperçu HTML de deliver inutile : le diff a déjà été relu dans le terminal.
   force: true,

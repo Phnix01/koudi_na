@@ -1,10 +1,10 @@
 import 'package:flutter/painting.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/models/categorie.dart';
 import '../../data/models/compte.dart';
 import '../../data/seed/libelles_seed.dart';
 import '../constants/icones.dart';
+import '../icons/phosphor.dart';
 import 'couleur_utils.dart';
 
 /// Fonds teintés des couleurs de la palette du brief (§2). Une couleur

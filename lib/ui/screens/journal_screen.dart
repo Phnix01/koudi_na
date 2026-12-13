@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/icons/phosphor.dart';
 import '../../core/theme/koudi_tokens.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/formatters.dart';

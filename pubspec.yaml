@@ -57,9 +57,6 @@ dependencies:
   # Inter pour le texte courant) sans embarquer les fichiers de police.
   google_fonts: ^8.2.1
 
-  # Jeu d'icônes pour la grille de catégories de l'écran Capture.
-  phosphor_flutter: ^2.1.0
-
   # Génère un identifiant unique pour chaque transaction créée par
   # l'utilisateur (les entrées du seed utilisent des slugs fixes, pas
   # ça — voir la note dans seed_initial.dart).
@@ -157,8 +154,22 @@ flutter:
     # (lib/logic/services/export_pdf.dart).
     - assets/icon/app_icon.png
     - assets/google_fonts/
+    - assets/fonts/phosphor/LICENSE-Phosphor.txt
     # Médailles des badges (core/constants/badges.dart), une par id.
     - assets/badges/
+
+  # Icônes Phosphor (lib/core/icons/phosphor.dart). Le build n'embarque que
+  # les glyphes réellement utilisés.
+  fonts:
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Regular.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Bold.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

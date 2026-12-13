@@ -1,4 +1,4 @@
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../icons/phosphor.dart';
 
 /// Associe une clé stable (celle stockée dans Hive via `iconeCode`) à
 /// une icône Phosphor. On stocke une clé texte plutôt que le code

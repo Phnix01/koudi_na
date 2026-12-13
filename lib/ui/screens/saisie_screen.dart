@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/icons/phosphor.dart';
 import '../../core/theme/koudi_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/visuels.dart';

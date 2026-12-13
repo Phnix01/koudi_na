@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/constants/palette_couleurs.dart';
+import '../../core/icons/phosphor.dart';
 import '../../core/utils/couleur_utils.dart';
 
 /// Rangée de pastilles de couleur, pour l'édition d'une catégorie ou

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/constants/icones.dart';
+import '../../core/icons/phosphor.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/couleur_utils.dart';
 import '../../data/models/categorie.dart';
