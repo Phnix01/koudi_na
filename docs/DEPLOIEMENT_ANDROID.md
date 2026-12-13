@@ -1,6 +1,6 @@
 # Koudi Na — Guide de déploiement Google Play (Android)
 
-*XNOVA Systems · Flutter 3.41 · applicationId `com.xnovasystems.koudi_na` · version `1.1.0+2`*
+*XNOVA Systems · Flutter 3.50.1 · applicationId `com.xnovasystems.koudi_na` · version `1.2.0+4`*
 
 Les textes de la fiche (nom, description, mots-clés, FR et EN) sont dans [FICHE_STORE.md](FICHE_STORE.md). Ce guide est le pendant Android de [DEPLOIEMENT_IOS.md](DEPLOIEMENT_IOS.md) ; les deux partagent la même politique de confidentialité et la même fiche produit.
 
@@ -11,7 +11,7 @@ Déjà fait dans le dépôt :
 - Signature de release configurée (`android/app/build.gradle.kts` charge `android/key.properties`, qui pointe vers un keystore). **Avant le premier build**, voir la section 1 : le keystore et `key.properties` existent déjà sur cette machine mais ne sont *pas* dans git (volontairement — voir pourquoi ci-dessous) et doivent être sauvegardés ailleurs.
 - `android:screenOrientation="portrait"` posé sur `MainActivity` (cohérent avec le choix portrait-only pris côté iOS).
 - `applicationId = "com.xnovasystems.koudi_na"` (confirmé — différent du bundle iOS `com.xnovasystems.koudiNa` uniquement parce qu'Apple interdit le `_`).
-- `minSdk`/`targetSdk`/`compileSdk` gérés automatiquement par le plugin Gradle de Flutter (actuellement 24 / 36 / 36 avec Flutter 3.41) : rien à fixer à la main, ils suivent la version de Flutter installée.
+- `minSdk`/`targetSdk`/`compileSdk` gérés automatiquement par le plugin Gradle de Flutter (actuellement 24 / 36 / 36 avec Flutter 3.50.1) : rien à fixer à la main, ils suivent la version de Flutter installée.
 
 Reste à faire, hors code : compte Google Play Console, fiche store complète, captures d'écran, questionnaires (voir section 3).
 
@@ -82,7 +82,14 @@ Compte Play personnel créé après le 13/11/2023 : avant l'accès à la product
 
 ### Version de Flutter
 
-Le build iOS 1.2.0 (4) envoyé à Apple a été compilé avec **Flutter 3.41.7**. Flutter 3.50 casse la compilation (`phosphor_flutter` 2.1.0 étend `IconData`, devenu `final` ; `CupertinoPageTransitionsBuilder` introuvable) et impose Gradle 9 / AGP 9. Tant que la migration n'est pas faite, construire avec le SDK 3.41.7 : `~/Developer/flutter-3.41.7/bin/flutter build appbundle --release`.
+Le projet se construit avec **Flutter 3.50.1** (`~/Developer/flutter`), Gradle 9.5.0, AGP 9.3.1 et Kotlin 2.4.20 : c'est le standard de `~/Developer/CLAUDE.md`, à ne pas rétrograder. Le build iOS 1.2.0 (4), envoyé à Apple le 28/11/2026, avait été compilé avec Flutter 3.41.7.
+
+Ce que la migration a changé (13/12/2026) :
+- `phosphor_flutter` (abandonné, incompatible) est remplacé par `lib/core/icons/phosphor.dart` et les polices de `assets/fonts/phosphor/`. Pour ajouter une icône, la déclarer dans ce fichier avec son code.
+- `file_picker` 13, `share_plus` 13 et `package_info_plus` 10 : les versions précédentes ne compilent pas avec AGP 9 et `android.builtInKotlin=false`.
+- « Core library desugaring » activé dans `android/app/build.gradle.kts`, exigé par `flutter_local_notifications`.
+
+Images de la fiche : `bash test/store_screenshots/generer_android.sh`.
 
 ## 4. Points communs avec iOS à garder synchronisés
 

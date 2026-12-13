@@ -2,7 +2,7 @@
 # Régénère les captures App Store 6,9" (1320×2868) FR et EN, à partir du
 # vrai rendu de l'app : ios/fastlane/screenshots/{fr-FR,en-US}/*.png
 set -euo pipefail
-# SDK Flutter à utiliser (ex. FLUTTER=~/Developer/flutter-3.41.7/bin/flutter).
+# SDK Flutter à utiliser (par défaut, celui du PATH).
 FLUTTER=${FLUTTER:-flutter}
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)

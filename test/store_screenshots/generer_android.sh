@@ -6,7 +6,7 @@
 #     featureGraphic.png                    1024×500, RGB sans alpha
 #     icon.png                              512×512, RGBA
 set -euo pipefail
-# SDK Flutter à utiliser (ex. FLUTTER=~/Developer/flutter-3.41.7/bin/flutter).
+# SDK Flutter à utiliser (par défaut, celui du PATH).
 FLUTTER=${FLUTTER:-flutter}
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)

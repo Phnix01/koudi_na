@@ -73,7 +73,7 @@ if [[ "$reponse" != "o" && "$reponse" != "O" ]]; then
 fi
 
 if [[ $LANE == release ]]; then
-  # Flutter 3.41 réutilise build/native_assets/ios (objective_c.framework,
+  # Flutter réutilise build/native_assets/ios (objective_c.framework,
   # tiré par path_provider_foundation) sans distinguer iPhone et simulateur :
   # après un lancement sur simulateur, l'IPA embarquerait la version
   # simulateur et planterait au démarrage sur tout iPhone réel. Supprimer

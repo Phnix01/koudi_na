@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -152,10 +151,16 @@ class _ReglagesScreenState extends ConsumerState<ReglagesScreen> {
 
     setState(() => _importEnCours = true);
     try {
-      final contenu = utf8.decode(
-        await fichier.readAsBytes(),
-        allowMalformed: true,
-      );
+      final String contenu;
+      try {
+        contenu = utf8.decode(
+          await fichier.readAsBytes(),
+          allowMalformed: true,
+        );
+      } catch (_) {
+        _afficherMessage(l10n.fichierIllisible);
+        return;
+      }
 
       final categories = ref.read(categorieRepositoryProvider).tous();
       final comptes = ref.read(compteRepositoryProvider).tous();
