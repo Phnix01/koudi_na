@@ -48,35 +48,47 @@ Résultat : `build/app/outputs/bundle/release/app-release.aab`.
 
 ## 3. Fiche Google Play Console
 
-| Champ | Où | Koudi Na |
+Textes et visuels prêts au format fastlane `supply` dans `android/fastlane/metadata/android/{fr-FR,en-US}/` (titre, description courte, description complète, notes de version `changelogs/<versionCode>.txt`, `images/icon.png`, `images/featureGraphic.png`, `images/phoneScreenshots/`). Visuels régénérables avec `test/store_screenshots/generer_android.sh`.
+
+| Élément | Exigence Google | Koudi Na |
 |---|---|---|
-| Nom de l'app | Présence sur le Store | voir FICHE_STORE.md (30 car.) |
-| Description courte | Présence sur le Store | voir FICHE_STORE.md (80 car. max — réutiliser le texte promotionnel iOS, raccourci si besoin) |
-| Description complète | Présence sur le Store | voir FICHE_STORE.md (4000 car. max) |
-| Catégorie | Présence sur le Store | **Finance** |
-| Coordonnées (e-mail) | Présence sur le Store | `contact@xnovasystems.com` — **à remplacer par une boîte réellement surveillée avant soumission** |
-| URL politique de confidentialité | Présence sur le Store | Même URL que côté iOS, voir DEPLOIEMENT_IOS.md section 4 : `https://xnovasystems.com/apps/koudi-na/privacy.html` (provisoire, à migrer vers un domaine XNOVA) |
-| Icône | Présence sur le Store | PNG 512×512, 32 bits, générée par `flutter_launcher_icons` (reprendre `assets/icon/app_icon.png` à l'export) |
-| Image de présentation (feature graphic) | Présence sur le Store | **Obligatoire**, 1024×500 PNG/JPEG, pas de texte essentiel (recadrée selon l'appareil) — à créer, aucun équivalent requis côté Apple |
-| Captures d'écran téléphone | Présence sur le Store | **2 minimum, 8 max** recommandées ; JPEG/PNG 24 bits, chaque côté entre 320 px et 3840 px, ratio entre 16:9 et 9:16. Les captures iPhone ne sont pas réutilisables (ratio différent) : en prendre des nouvelles sur un émulateur/téléphone Android, FR et EN. |
+| Nom de l'app | 30 caractères max | `title.txt` (28) |
+| Description courte | 80 caractères max | `short_description.txt` (78) |
+| Description complète | 4000 caractères max, pas de liste de mots-clés | `full_description.txt` (~3 200 FR, ~2 900 EN) |
+| Icône | 512×512, PNG 32 bits, ≤ 1 Mo, sans coins arrondis (Google applique son masque) | `images/icon.png` |
+| Image de présentation | **Obligatoire**, 1024×500, JPEG ou PNG 24 bits sans alpha | `images/featureGraphic.png` (une par langue) |
+| Captures téléphone | 2 à 8 ; JPEG/PNG 24 bits ; côtés 320–3840 px ; grand côté ≤ 2× le petit. Pour être mis en avant : ≥ 4 captures d'au moins 1080 px en 9:16 | 6 × 1080×1920 par langue, cadre Android (pas d'iPhone) |
+| Captures tablette 7" / 10" | Optionnelles | non fournies |
+| Catégorie | | **Finance** ; tags : budget, finances personnelles |
+| E-mail de contact | Obligatoire, public | `contact@xnovasystems.com` (alias vers la boîte omarfarouk@) |
+| Site web | Optionnel | `https://xnovasystems.com/apps/koudi-na.html` |
+| Politique de confidentialité | Obligatoire | FR `https://xnovasystems.com/apps/koudi-na/privacy.html`, EN `https://xnovasystems.com/en/apps/koudi-na/privacy.html` |
 
-**Data safety (sécurité des données)** : le questionnaire équivalent à *App Privacy* d'Apple. Répondre : l'app **ne collecte aucune donnée** et **ne partage aucune donnée** avec des tiers. Cocher qu'aucune donnée n'est chiffrée en transit (vrai : il n'y a pas de transit, aucune requête réseau) et qu'il n'y a pas de mécanisme de suppression de compte (pas de compte). Cette déclaration doit rester cohérente avec `DEPLOIEMENT_IOS.md` (*Data Not Collected*) — toute SDK ajoutée plus tard (crash reporting, analytics) oblige à refaire les deux déclarations.
+### Contenu de l'application (Règles → Contenu de l'application)
 
-**Classification du contenu (IARC)** : questionnaire rempli en ligne sur Play Console, mêmes réponses que la classification d'âge Apple (aucune violence, aucun contenu généré par les utilisateurs, aucune transaction d'argent réel entre utilisateurs, aucune publicité). Résultat attendu : **PEGI 3 / Tout public**.
+- **Politique de confidentialité** : URL ci-dessus.
+- **Accès à l'application** : « Toutes les fonctionnalités sont disponibles sans accès spécial » (aucun compte).
+- **Annonces** : « Non, mon application ne contient pas d'annonces ».
+- **Classification du contenu (IARC)** : catégorie « Utilitaires, productivité, communication ou autre » ; réponses non à tout (violence, sexualité, langage, substances, jeux d'argent, interactions entre utilisateurs, partage de position, achats numériques). Résultat attendu : PEGI 3 / Tout public.
+- **Public cible** : 18 ans et plus ; l'app n'attire pas particulièrement les enfants.
+- **Sécurité des données** : « Non » à la collecte et au partage de données (aucune donnée ne quitte l'appareil, aucune requête réseau). Le questionnaire s'arrête là.
+- **Fonctionnalités financières** : déclarer un outil de gestion de budget / finances personnelles. L'app ne propose ni prêt, ni paiement, ni banque, ni crypto, ni investissement, et n'est reliée à aucun compte bancaire.
+- **Applications gouvernementales**, **santé**, **actualités** : non.
+- **Permissions** : seulement `POST_NOTIFICATIONS` (rappels) et `RECEIVE_BOOT_COMPLETED` (reprogrammer les rappels après redémarrage). Alarmes inexactes, donc ni `SCHEDULE_EXACT_ALARM` ni `USE_EXACT_ALARM` : aucune déclaration de permission sensible.
 
-**Audience cible et contenu pour enfants** : tranche d'âge **18 ans et plus / tout public sauf enfants**, « Cette application n'est pas conçue principalement pour les enfants ».
+### Compte personnel : règle des 12 testeurs
 
-**Publicités** : déclarer **« Non, mon application ne contient pas de publicités »**.
+Compte Play personnel créé après le 13/11/2023 : avant l'accès à la production, un **test fermé** doit garder **au moins 12 testeurs inscrits pendant 14 jours d'affilée** (le compteur repart si on passe sous 12). Viser 15 à 20 testeurs. Le **test interne** (jusqu'à 100 testeurs, sans examen) sert à vérifier l'app tout de suite ; le test fermé est celui qui compte pour les 14 jours. Un compte organisation n'est pas soumis à cette règle ; l'app pourra y être transférée plus tard.
 
-**Accès aux données et autorisations** : l'app ne demande aucune permission Android sensible (pas de caméra, localisation, contacts, stockage externe au-delà du sélecteur de fichiers système) — rien à déclarer de particulier dans la section *Permissions*.
+### Version de Flutter
 
-**Conformité de la famille d'applications aux États-Unis (US export)** : non applicable, pas de chiffrement propriétaire.
+Le build iOS 1.2.0 (4) envoyé à Apple a été compilé avec **Flutter 3.41.7**. Flutter 3.50 casse la compilation (`phosphor_flutter` 2.1.0 étend `IconData`, devenu `final` ; `CupertinoPageTransitionsBuilder` introuvable) et impose Gradle 9 / AGP 9. Tant que la migration n'est pas faite, construire avec le SDK 3.41.7 : `~/Developer/flutter-3.41.7/bin/flutter build appbundle --release`.
 
 ## 4. Points communs avec iOS à garder synchronisés
 
 - **Politique de confidentialité** : même page, même contenu FR/EN pour les deux stores (voir DEPLOIEMENT_IOS.md section 4). Toute modification du texte doit être republiée aux deux endroits (Réglages → À propos dans l'app pointe vers une seule URL partagée entre iOS et Android, dans `lib/ui/screens/reglages_screen.dart`).
 - **Contact** : même adresse `contact@xnovasystems.com` utilisée dans l'app, les deux fiches store et la politique de confidentialité.
-- **Version marketing** : garder `1.1.0` identique sur les deux plateformes au lancement ; les numéros de build (`+N`) peuvent diverger ensuite selon le rythme de publication de chaque store.
+- **Version marketing** : garder `1.2.0` identique sur les deux plateformes au lancement ; les numéros de build (`+N`) peuvent diverger ensuite selon le rythme de publication de chaque store.
 - **Formulations à éviter** : le tableau de la section 5 de `DEPLOIEMENT_IOS.md` s'applique aussi à la fiche Google Play (mêmes risques de rejet : promesses chiffrées, mots « wallet »/« banque », marques tierces dans les mots-clés, mentions Android/iOS croisées à retirer selon la plateforme).
 
 ## 5. Checklist finale avant publication

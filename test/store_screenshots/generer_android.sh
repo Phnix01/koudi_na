@@ -6,11 +6,13 @@
 #     featureGraphic.png                    1024×500, RGB sans alpha
 #     icon.png                              512×512, RGBA
 set -euo pipefail
+# SDK Flutter à utiliser (ex. FLUTTER=~/Developer/flutter-3.41.7/bin/flutter).
+FLUTTER=${FLUTTER:-flutter}
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for langue in fr en; do
-  flutter test test/store_screenshots/captures_store_test.dart \
+  "$FLUTTER" test test/store_screenshots/captures_store_test.dart \
     --dart-define=PLATEFORME_CAPTURES=android \
     --dart-define=LANGUE_CAPTURES=$langue --dart-define=SORTIE_CAPTURES="$tmp"
 done
