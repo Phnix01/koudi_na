@@ -39,13 +39,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controleur = PageController();
   int _page = 0;
 
-  /// Vrai dès que l'utilisateur a validé un choix dans le sélecteur de
-  /// devise du dernier écran. Pas besoin de le persister : l'onboarding
-  /// ne s'affiche qu'une fois (voir `onboardingTermine`), un état local
-  /// suffit à bloquer « Commencer » tant que ce n'est pas fait.
-  bool _deviseConfirmee = false;
-
   static const _nombreDePages = 4;
+
+  @override
+  void initState() {
+    super.initState();
+    // Première installation : on propose la devise du pays du téléphone
+    // (FCFA au Niger, euro en France…), modifiable sur le dernier écran.
+    // Une devise déjà enregistrée n'est jamais remplacée.
+    if (ref.read(reglagesRepositoryProvider).devise == null) {
+      final pays = PlatformDispatcher.instance.locale.countryCode;
+      Future.microtask(
+        () => ref.read(deviseProvider.notifier).choisir(deviseDuPays(pays)),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -98,12 +106,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         visuel: const _VisuelConfidentialite(),
         titre: l10n.onboardingTitre4,
         corps: l10n.onboardingCorps4,
-        // Dernier écran : la devise doit être choisie explicitement
-        // avant de pouvoir terminer (voir le bouton plus bas).
-        piedDePage: _SelecteurDevise(
-          confirmee: _deviseConfirmee,
-          onConfirme: () => setState(() => _deviseConfirmee = true),
-        ),
+        // Dernier écran : la devise proposée reste visible et modifiable.
+        piedDePage: const _SelecteurDevise(),
       ),
     ];
 
@@ -138,7 +142,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: (!derniere || _deviseConfirmee) ? _suivant : null,
+                  onPressed: _suivant,
                   child: Text(
                     derniere
                         ? l10n.onboardingCommencer
@@ -223,14 +227,10 @@ class _PageOnboarding extends StatelessWidget {
 
 /// Devise de l'application, choisie une bonne fois pour toutes dès
 /// l'onboarding plutôt qu'enfouie dans Réglages : les montants
-/// affichés juste avant (écran 2) en dépendent directement. Sur le
-/// dernier écran et obligatoire : `onConfirme` ne s'appelle qu'après
-/// un choix explicite, ce qui débloque le bouton « Commencer ».
+/// affichés juste avant (écran 2) en dépendent directement. Elle est
+/// préremplie d'après le pays du téléphone ; un toucher la change.
 class _SelecteurDevise extends ConsumerWidget {
-  const _SelecteurDevise({required this.confirmee, required this.onConfirme});
-
-  final bool confirmee;
-  final VoidCallback onConfirme;
+  const _SelecteurDevise();
 
   Future<void> _choisir(
     BuildContext context,
@@ -238,10 +238,7 @@ class _SelecteurDevise extends ConsumerWidget {
     DeviseInfo actuelle,
   ) async {
     final choix = await ouvrirSelecteurDevise(context, actuelle: actuelle);
-    if (choix != null) {
-      await ref.read(deviseProvider.notifier).choisir(choix);
-      onConfirme();
-    }
+    if (choix != null) await ref.read(deviseProvider.notifier).choisir(choix);
   }
 
   @override
@@ -283,15 +280,6 @@ class _SelecteurDevise extends ConsumerWidget {
             ),
           ),
         ),
-        if (!confirmee) ...[
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            context.l10n.deviseObligatoireIndication,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.accent),
-          ),
-        ],
       ],
     );
   }

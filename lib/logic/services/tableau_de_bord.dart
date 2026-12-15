@@ -5,6 +5,7 @@ import '../../data/models/transaction.dart';
 import '../../data/models/type_mouvement.dart';
 import 'calcul_piliers.dart';
 import 'calcul_solde.dart';
+import 'projection_fin_de_mois.dart';
 
 /// Comparaison du rythme des dépenses au temps écoulé dans le mois
 /// (brief §5.3) : « en avance » quand on a dépensé une part des entrées
@@ -35,8 +36,9 @@ typedef TableauDeBord = ({
   /// Nul sans entrée ce mois-là ou pour un mois pas encore commencé.
   RythmeDepenses? rythme,
 
-  /// Dépenses attendues en fin de mois, arrondies à 3 chiffres
-  /// significatifs ; pour un mois terminé, le total réel.
+  /// Dépenses attendues en fin de mois (voir `projeterFinDeMois`),
+  /// arrondies à 3 chiffres significatifs ; pour un mois terminé, le
+  /// total réel.
   int projectionFinDeMois,
   int moyenneParJour,
   int moyenneParJourHorsEpargne,
@@ -91,11 +93,21 @@ TableauDeBord calculerTableauDeBord(
     rythme = null;
   }
 
-  final projection = ecoules == 0
-      ? 0
-      : ecoules >= jours
-      ? totaux.depenses
-      : arrondiSignificatif(totaux.depenses / ecoules * jours);
+  final projectionBrute = projeterFinDeMois(
+    depensesDuMois: transactions.where(
+      (t) => t.date.year == mois.year && t.date.month == mois.month,
+    ),
+    categoriesEpargne: {
+      for (final c in categories)
+        if (c.pilier == Pilier.epargne) c.id,
+    },
+    entrees: totaux.entrees,
+    ecoules: ecoules,
+    jours: jours,
+  );
+  final projection = ecoules >= jours
+      ? projectionBrute
+      : arrondiSignificatif(projectionBrute);
 
   final enveloppes = calculerProgressionPiliers(
     transactions,

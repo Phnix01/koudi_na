@@ -229,3 +229,41 @@ DeviseInfo deviseDepuisCode(String? code) => devisesDisponibles.firstWhere(
 /// leur code ISO comme symbole.
 String nomDevise(DeviseInfo devise, String langue) =>
     langue == 'en' ? devise.nomEn : devise.nomFr;
+
+/// Pays (ISO 3166-1) qui utilisent la devise d'un autre pays ou d'une
+/// zone monétaire. Les autres se déduisent du code de leur devise, dont
+/// les deux premières lettres sont celles du pays (NGN → NG, MAD → MA).
+const Map<String, List<String>> _paysParDeviseCommune = {
+  'XOF': ['BJ', 'BF', 'CI', 'GW', 'ML', 'NE', 'SN', 'TG'],
+  'XAF': ['CM', 'CF', 'TD', 'CG', 'GQ', 'GA'],
+  'EUR': [
+    'AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE', 'IT', 'LV', //
+    'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES', 'AD', 'MC', 'SM', 'VA', //
+    'ME', 'XK', 'GF', 'GP', 'MQ', 'RE', 'YT', 'PM', 'BL', 'MF',
+  ],
+  'USD': ['EC', 'SV', 'TL', 'FM', 'MH', 'PW', 'PR', 'GU', 'VI', 'AS', 'BQ', 'TC', 'VG'],
+  'XCD': ['AG', 'DM', 'GD', 'KN', 'LC', 'VC', 'AI', 'MS'],
+  'XPF': ['PF', 'NC', 'WF'],
+  'ANG': ['CW', 'SX'],
+  'CHF': ['LI'],
+  'DKK': ['GL', 'FO'],
+  'GBP': ['GG', 'JE', 'IM'],
+  'AUD': ['KI', 'NR', 'TV', 'CX', 'CC', 'NF'],
+  'NZD': ['CK', 'NU', 'PN', 'TK'],
+  'MAD': ['EH'],
+};
+
+/// Devise proposée au premier lancement d'après le pays réglé sur le
+/// téléphone ([pays], ex. « NE »), ou la devise par défaut (FCFA) si le
+/// pays est inconnu ou absent de la liste.
+DeviseInfo deviseDuPays(String? pays) {
+  final code = pays?.toUpperCase();
+  if (code == null || code.length != 2) return deviseDepuisCode(null);
+  for (final MapEntry(key: devise, value: liste) in _paysParDeviseCommune.entries) {
+    if (liste.contains(code)) return deviseDepuisCode(devise);
+  }
+  for (final d in devisesDisponibles) {
+    if (!d.code.startsWith('X') && d.code.startsWith(code)) return d;
+  }
+  return deviseDepuisCode(null);
+}

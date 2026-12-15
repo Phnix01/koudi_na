@@ -61,10 +61,43 @@ void main() {
     expect(calculerTableauDeBord(sansEntree, categories, mois: novembre, maintenant: le24).rythme, isNull);
   });
 
-  test('projection : dépenses / jour × jours du mois, à 3 chiffres significatifs', () {
+  test('projection : le quotidien est prolongé, le ponctuel compté une fois', () {
+    // Seuil ponctuel : 10 % de 350 000 = 35 000. Épargne (pilier),
+    // famille (50 000) et repas (36 500) sont ponctuels : rien à prolonger.
     final t = calculerTableauDeBord(maquette, categories, mois: novembre, maintenant: le24);
-    // 186 500 / 24 × 30 = 233 125 → 233 000
-    expect(t.projectionFinDeMois, 233000);
+    expect(t.projectionFinDeMois, arrondiSignificatif(186500));
+  });
+
+  test('projection : un loyer payé le 1er ne fait pas déborder le mois', () {
+    final debutDeMois = [
+      _t(DateTime(2026, 11, 1), 350000, 'salaire', type: TypeMouvement.entree),
+      _t(DateTime(2026, 11, 1), 80000, 'repas'), // loyer, catégorie « Vie »
+      _t(DateTime(2026, 11, 1), 50000, 'epargne'),
+      _t(DateTime(2026, 11, 2), 3000, 'repas'),
+    ];
+    final t = calculerTableauDeBord(debutDeMois, categories, mois: novembre, maintenant: DateTime(2026, 11, 2, 20));
+    // 133 000 déjà dépensés + 3 000 / 2 jours × 28 jours restants = 175 000.
+    // L'ancienne règle (tout prolonger) annonçait 1 995 000.
+    expect(t.projectionFinDeMois, 175000);
+    expect(t.projectionFinDeMois, lessThan(t.entrees));
+  });
+
+  test('projection : une opération récurrente n’est pas prolongée', () {
+    final avecRecurrence = [
+      _t(DateTime(2026, 11, 1), 350000, 'salaire', type: TypeMouvement.entree),
+      Transaction(id: 'abo', date: DateTime(2026, 11, 3), type: TypeMouvement.depense, montant: 5000, categorieId: 'repas', compteId: 'compte-especes', recurrenteId: 'r1'),
+      _t(DateTime(2026, 11, 5), 10000, 'repas'),
+    ];
+    final t = calculerTableauDeBord(avecRecurrence, categories, mois: novembre, maintenant: DateTime(2026, 11, 10));
+    // 15 000 + 10 000 / 10 × 20 = 35 000.
+    expect(t.projectionFinDeMois, 35000);
+  });
+
+  test('projection sans entrée : tout le quotidien est prolongé', () {
+    final sansEntree = [_t(DateTime(2026, 11, 3), 5000, 'repas'), _t(DateTime(2026, 11, 4), 20000, 'epargne')];
+    final t = calculerTableauDeBord(sansEntree, categories, mois: novembre, maintenant: DateTime(2026, 11, 10));
+    // 25 000 + 5 000 / 10 × 20 = 35 000 (l'épargne reste ponctuelle).
+    expect(t.projectionFinDeMois, 35000);
   });
 
   test('projection d’un mois terminé = total réel', () {

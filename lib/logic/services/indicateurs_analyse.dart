@@ -4,6 +4,7 @@ import '../../data/models/pilier.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/type_mouvement.dart';
 import 'calcul_piliers.dart';
+import 'projection_fin_de_mois.dart';
 
 /// Les indicateurs de l'écran Analyse (section 5.2). Quelques formules
 /// ne sont pas précisées telles quelles dans le cahier des charges ;
@@ -19,7 +20,7 @@ typedef IndicateursAnalyse = ({
   /// première transaction connue.
   int depenseMoyenneJournaliereHistorique,
 
-  /// Extrapolation du rythme actuel sur le mois entier.
+  /// Dépenses attendues en fin de mois, voir `projeterFinDeMois`.
   int projectionFinDeMois,
 
   /// Vrai si la projection dépasse les entrées du mois.
@@ -82,7 +83,16 @@ IndicateursAnalyse calculerIndicateurs(
     reference.month + 1,
     0,
   ).day;
-  final projectionFinDeMois = depenseMoyenneJournaliereMois * dernierJourDuMois;
+  final projectionFinDeMois = projeterFinDeMois(
+    depensesDuMois: transactionsDuMois,
+    categoriesEpargne: {
+      for (final c in categories)
+        if (c.pilier == Pilier.epargne) c.id,
+    },
+    entrees: entreesMois,
+    ecoules: jourCourant,
+    jours: dernierJourDuMois,
+  );
 
   DateTime? datePremiereTransaction;
   var totalDepensesHistorique = 0;
