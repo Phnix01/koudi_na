@@ -91,6 +91,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(context.l10n.transactionSupprimee),
+          duration: dureeSnackBarAnnuler,
+          persist: false,
           action: SnackBarAction(label: context.l10n.annuler, onPressed: () => repo.enregistrer(transaction)),
         ),
       );

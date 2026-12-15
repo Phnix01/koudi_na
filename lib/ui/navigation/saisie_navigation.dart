@@ -9,6 +9,10 @@ import '../../logic/providers/repositories_providers.dart';
 import '../screens/saisie_screen.dart';
 import '../widgets/dialogue_badge_debloque.dart';
 
+/// Temps laissé pour toucher « Annuler » avant que la confirmation
+/// disparaisse d'elle-même.
+const dureeSnackBarAnnuler = Duration(seconds: 3);
+
 /// La Saisie monte du bas en fondu, comme une feuille qui prend tout
 /// l'écran (route modale : pas de barre d'onglets en dessous).
 Route<ResultatSaisie> routeSaisie(Widget ecran) => PageRouteBuilder<ResultatSaisie>(
@@ -79,7 +83,11 @@ Future<void> gererResultatSaisie(BuildContext context, ResultatSaisie resultat) 
     ..showSnackBar(
       SnackBar(
         content: Text(message),
-        duration: const Duration(seconds: 4),
+        // Depuis Flutter 3.50, une SnackBar avec bouton reste affichée
+        // tant qu'on ne la balaie pas : `persist: false` rétablit la
+        // disparition automatique.
+        duration: dureeSnackBarAnnuler,
+        persist: false,
         action: annuler == null ? null : SnackBarAction(label: l10n.annuler, onPressed: annuler),
       ),
     );

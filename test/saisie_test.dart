@@ -125,6 +125,14 @@ void main() {
 
     final derniere = TransactionRepository().tous().firstWhere((t) => t.id != 'avant');
     expect((derniere.montant, derniere.categorieId, derniere.compteId), (1000, 'cat-transport', 'compte-mobile-money'));
+
+    // La confirmation « Annuler » disparaît seule après quelques secondes.
+    await tester.tap(find.text('Continuer')); // badge « Premier pas »
+    await tester.pumpAndSettle();
+    expect(find.text('Dépense enregistrée'), findsOneWidget);
+    await tester.pump(dureeSnackBarAnnuler + const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Dépense enregistrée'), findsNothing);
   });
 
   testWidgets('pavé : « 000 » ignoré sur un montant vide, 9 chiffres au plus, ⌫', (tester) async {
