@@ -33,6 +33,9 @@ class ReglagesRepository {
 
   Future<void> enregistrerDevise(String code) => _box.put(_cleDevise, code);
 
+  /// Faux tant qu'aucune devise n'a été enregistrée (première installation).
+  bool get deviseEnregistree => _box.containsKey(_cleDevise);
+
   /// Vrai une fois que l'utilisateur a passé l'onboarding : il ne doit
   /// le voir qu'au tout premier lancement.
   bool get onboardingTermine => _box.get(_cleOnboardingTermine) == 'oui';

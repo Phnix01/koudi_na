@@ -47,8 +47,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Première installation : on propose la devise du pays du téléphone
     // (FCFA au Niger, euro en France…), modifiable sur le dernier écran.
     // Une devise déjà enregistrée n'est jamais remplacée.
-    if (ref.read(reglagesRepositoryProvider).devise == null) {
-      final pays = PlatformDispatcher.instance.locale.countryCode;
+    if (!ref.read(reglagesRepositoryProvider).deviseEnregistree) {
+      final pays =
+          WidgetsBinding.instance.platformDispatcher.locale.countryCode;
       Future.microtask(
         () => ref.read(deviseProvider.notifier).choisir(deviseDuPays(pays)),
       );
@@ -303,7 +304,9 @@ class _IndicateurPages extends StatelessWidget {
             width: i == courante ? 24 : 8,
             height: 8,
             decoration: BoxDecoration(
-              color: i == courante ? AppColors.textPrimary : const Color(0xFFE4E4DF),
+              color: i == courante
+                  ? AppColors.textPrimary
+                  : const Color(0xFFE4E4DF),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -333,7 +336,12 @@ class _VisuelCapture extends StatelessWidget {
   Widget build(BuildContext context) {
     // Les vraies tuiles de la saisie, avec les vrais noms courts : ce que
     // l'utilisateur verra en touchant « + », Transport choisi.
-    Widget tuile(String id, IconData icone, String couleur, {bool sel = false}) => SizedBox(
+    Widget tuile(
+      String id,
+      IconData icone,
+      String couleur, {
+      bool sel = false,
+    }) => SizedBox(
       width: 78,
       child: CategoryTile(
         icone: icone,
@@ -347,14 +355,23 @@ class _VisuelCapture extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AmountText(2500, style: Theme.of(context).textTheme.displayMedium, tailleUnite: 17),
+        AmountText(
+          2500,
+          style: Theme.of(context).textTheme.displayMedium,
+          tailleUnite: 17,
+        ),
         const SizedBox(height: AppSpacing.s16),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             tuile('cat-nourriture', PhosphorIconsRegular.bowlFood, '#B45309'),
             const SizedBox(width: 8),
-            tuile('cat-transport', PhosphorIconsRegular.car, '#2F5BD3', sel: true),
+            tuile(
+              'cat-transport',
+              PhosphorIconsRegular.car,
+              '#2F5BD3',
+              sel: true,
+            ),
             const SizedBox(width: 8),
             tuile('cat-data-telecom', PhosphorIconsRegular.wifiHigh, '#7C4DCC'),
           ],

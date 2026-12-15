@@ -384,9 +384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviseAucunResultat => 'No currency found';
 
   @override
-  String get deviseObligatoireIndication => 'Choose your currency to continue';
-
-  @override
   String get onboardingTitre1 => 'Know where every cent goes';
 
   @override

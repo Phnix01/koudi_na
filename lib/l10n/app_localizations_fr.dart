@@ -387,9 +387,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deviseAucunResultat => 'Aucune devise trouvée';
 
   @override
-  String get deviseObligatoireIndication => 'Choisis ta devise pour continuer';
-
-  @override
   String get onboardingTitre1 => 'Sache où va chaque centime';
 
   @override

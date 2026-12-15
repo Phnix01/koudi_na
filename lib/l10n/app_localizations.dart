@@ -740,12 +740,6 @@ abstract class AppLocalizations {
   /// **'Aucune devise trouvée'**
   String get deviseAucunResultat;
 
-  /// No description provided for @deviseObligatoireIndication.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisis ta devise pour continuer'**
-  String get deviseObligatoireIndication;
-
   /// No description provided for @onboardingTitre1.
   ///
   /// In fr, this message translates to:
